@@ -1,0 +1,29 @@
+<body>
+    <div class="auth-container">
+        <h2>{{ isLoginMode ? 'Login' : 'Cadastro' }}</h2>
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+            <div *ngIf="!isLoginMode">
+                <div class="form-group">
+                    <label for="name">Nome: </label>
+                    <input type="text" id="name" formControlName="name" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="email">Email: </label>
+                <input type="email" id="email" formControlName="email" />
+            </div>
+            <div class="form-group">
+                <label for="password">Senha: </label>
+                <input type="password" id="password" formControlName="password" [placeHolder]="{{ isLoginMode ? '' : 'Informe pelo menos 6 dígitos' }}" />
+            </div>
+            <button type="submit">{{ isLoginMode ? 'Entrar' : 'Cadastrar' }}</button>
+        </form>
+
+        <p>
+            {{ isLoginMode ? 'Não tem conta?' : 'Já tem conta?' }}
+            <button (click)="toggleMode()">
+                {{ isLoginMode ? 'Criar conta' : 'Fazer Login' }}
+            </button>
+        </p>
+    </div>
+</body>
