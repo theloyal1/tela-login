@@ -1,0 +1,36 @@
+.auth-container {
+    max-width: 500px;
+    margin: auto;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.521);
+}
+
+h2 {
+    font-family: "Sekuya", system-ui;
+    font-weight: 400;
+    font-style: normal;
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 0.5rem;
+    margin-bottom: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+button {
+    border-radius: 4px;
+    padding: 4px;
+    cursor: pointer;
+    border: none;
+    color: #666a86;
+    background-color: #191516;
+}
+
+button:hover {
+    background-color: #666a86;
+    color: #191516;
+}
