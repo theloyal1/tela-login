@@ -36,22 +36,64 @@ export class AuthComponent implements OnInit {
     this.setUpForm();
   }
 
-  getUsuario(): Usuario {
-    const dados = localStorage.getItem('usuario');
-    return dados? JSON.parse(dados) : { id: '', nome: '', email: '', senha: '' };
+  getUsuarios(): Usuario[] {
+    const dados = localStorage.getItem('usuarios');
+    return dados ? JSON.parse(dados) : [];
   }
 
   setUsuario(lista: Usuario[]): void {
-    localStorage.setItem('usuario', JSON.stringify(lista));
+    localStorage.setItem('usuarios', JSON.stringify(lista));
   }
 
   onSubmit(): void {
-    console.log("Formulário enviado: ", this.form.value);
+    // Verifica se o formulário e válido
     if (this.form.invalid) {
-      return console.log("Erro: ", this.form.errors);
+      console.log("Erro:", this.form.errors);
+      console.log(this.form.value);
+      return;
     }
-    const usuario = this.getUsuario();
-    this.setUsuario([usuario]);
+
+    const { name, email, password } = this.form.value;
+    const usuarios = this.getUsuarios();
+
+    // ========== LOGIN ===========
+    if (this.isLoginMode) {
+      const usuario = usuarios.find(
+        u => u.email === email && u.senha === password
+      );
+
+      if (!usuario) {
+        alert("Email ou senha incorretos.");
+        return;
+      }
+
+      console.log("Login bem-sucedido:", usuario);
+      localStorage.setItem('usuarioLogado', JSON.stringify(usuario));
+      this.router.navigate(['/home']);
+      return;
+    }
+
+    // ========== CADASTRO ===========
+
+    const usuarioExistente = usuarios.some(u => u.email === email);
+    if (usuarioExistente) {
+      alert("Email já cadastrado.");
+      return;
+    }
+
+    const novoUsuario: Usuario = {
+      id: (usuarios.length + 1).toString(),
+      nome: name,
+      email: email,
+      senha: password
+    };
+
+    usuarios.push(novoUsuario);
+    this.setUsuario(usuarios);
+    alert("Cadastro realizado com sucesso!");
+    // Depois do cadastro, volta para o login
+    this.isLoginMode = true;
+    this.setUpForm();
   }
 
   ngOnInit(): void {
