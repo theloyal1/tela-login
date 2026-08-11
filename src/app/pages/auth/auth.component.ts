@@ -6,9 +6,9 @@ import { AuthService } from '../../services/auth.service';
 
 interface Usuario {
   id: string;
-  nome: string;
+  name: string;
   email: string;
-  senha: string;
+  password: string;
 }
 
 @Component({
@@ -51,9 +51,9 @@ export class AuthComponent implements OnInit {
 
     const usuario: Usuario = {
       id: this.isLoginMode ? '' : this.generateId(),
-      nome: this.form.value.name,
+      name: this.form.value.name,
       email: this.form.value.email,
-      senha: this.form.value.password
+      password: this.form.value.password
     };
 
     if(this.isLoginMode) {

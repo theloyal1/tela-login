@@ -4,9 +4,9 @@ import { Observable } from 'rxjs/internal/Observable';
 
 interface Usuario {
   id: string;
-  nome?: string;
+  name?: string;
   email: string;
-  senha: string;
+  password: string;
 }
 
 @Injectable({
