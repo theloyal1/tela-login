@@ -26,11 +26,11 @@ button {
     padding: 4px;
     cursor: pointer;
     border: none;
-    color: #666a86;
+    color: #9DFFF9;
     background-color: #191516;
 }
 
 button:hover {
-    background-color: #666a86;
+    background-color: #9DFFF9;
     color: #191516;
 }

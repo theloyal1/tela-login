@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 interface Usuario {
   id: string;
@@ -21,7 +22,7 @@ export class AuthComponent implements OnInit {
   form!: FormGroup;
   isLoginMode: boolean = true;
 
-  constructor(private fb: FormBuilder, private router: Router) {}
+  constructor(private fb: FormBuilder, private router: Router, private authService: AuthService) {}
 
   setUpForm(): void {
     this.form = this.fb.group({
@@ -46,54 +47,39 @@ export class AuthComponent implements OnInit {
   }
 
   onSubmit(): void {
-    // Verifica se o formulário e válido
-    if (this.form.invalid) {
-      console.log("Erro:", this.form.errors);
-      console.log(this.form.value);
-      return;
-    }
+    if(this.form.invalid) return;
 
-    const { name, email, password } = this.form.value;
-    const usuarios = this.getUsuarios();
-
-    // ========== LOGIN ===========
-    if (this.isLoginMode) {
-      const usuario = usuarios.find(
-        u => u.email === email && u.senha === password
-      );
-
-      if (!usuario) {
-        alert("Email ou senha incorretos.");
-        return;
-      }
-
-      console.log("Login bem-sucedido:", usuario);
-      localStorage.setItem('usuarioLogado', JSON.stringify(usuario));
-      this.router.navigate(['/home']);
-      return;
-    }
-
-    // ========== CADASTRO ===========
-
-    const usuarioExistente = usuarios.some(u => u.email === email);
-    if (usuarioExistente) {
-      alert("Email já cadastrado.");
-      return;
-    }
-
-    const novoUsuario: Usuario = {
-      id: (usuarios.length + 1).toString(),
-      nome: name,
-      email: email,
-      senha: password
+    const usuario: Usuario = {
+      id: this.isLoginMode ? '' : this.generateId(),
+      nome: this.form.value.name,
+      email: this.form.value.email,
+      senha: this.form.value.password
     };
 
-    usuarios.push(novoUsuario);
-    this.setUsuario(usuarios);
-    alert("Cadastro realizado com sucesso!");
-    // Depois do cadastro, volta para o login
-    this.isLoginMode = true;
-    this.setUpForm();
+    if(this.isLoginMode) {
+      this.authService.login(usuario).subscribe({
+        next: (result) => {
+          if (result) {
+            localStorage.setItem('usuarioLogado', JSON.stringify(result));
+            this.router.navigate(['/home']);
+          } else {
+            alert("Email ou senha incorretos.");
+          }
+        }
+      });
+    } else {
+      this.authService.cadastrar(usuario).subscribe({
+        next: () => {
+          alert("Cadastro realizado com sucesso!");
+          this.isLoginMode = true;
+          this.setUpForm();
+        }
+      });
+    }
+  }
+
+  generateId(): string {
+    return crypto.randomUUID();
   }
 
   ngOnInit(): void {
